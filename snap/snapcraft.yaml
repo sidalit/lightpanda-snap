@@ -94,10 +94,13 @@ parts:
         exit 1
       fi
       asset="libc_v8_${v8}_linux_$(uname -m).a"
-      digest=$(curl -fsSL "https://api.github.com/repos/lightpanda-io/zig-v8-fork/releases/tags/$zig_v8" |
-        python3 -c 'import json, sys; print(next(a["digest"] for a in json.load(sys.stdin)["assets"] if a["name"] == sys.argv[1]))' "$asset")
       mkdir -p snap-v8
-      curl -fL -o snap-v8/libc_v8.a \
+      curl -fsSL --retry 3 --retry-connrefused --connect-timeout 15 \
+        -o snap-v8/release.json \
+        "https://api.github.com/repos/lightpanda-io/zig-v8-fork/releases/tags/$zig_v8"
+      digest=$(python3 -c 'import json, sys; print(next(a["digest"] for a in json.load(sys.stdin)["assets"] if a["name"] == sys.argv[1]))' \
+        "$asset" < snap-v8/release.json)
+      curl -fL --retry 3 --retry-connrefused --connect-timeout 15 -o snap-v8/libc_v8.a \
         "https://github.com/lightpanda-io/zig-v8-fork/releases/download/$zig_v8/$asset"
       echo "${digest#sha256:}  snap-v8/libc_v8.a" | sha256sum --check --strict
     override-build: |
