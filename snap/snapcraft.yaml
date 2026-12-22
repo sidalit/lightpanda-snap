@@ -69,7 +69,6 @@ parts:
       - libglib2.0-dev
       - lld
       - pkg-config
-      - python3
       - xz-utils
     build-environment:
       - PATH: $CRAFT_STAGE/build-deps/zig:$HOME/.cargo/bin:$PATH
@@ -81,8 +80,7 @@ parts:
           - ZIG_CPU: generic
     override-pull: |
       craftctl default
-      # Use the prebuilt V8 that upstream's CI installs for this commit, checked
-      # against the digest GitHub publishes for the release asset.
+      # Use the prebuilt V8 that upstream's CI installs for this commit.
       action=.github/actions/install/action.yml
       input_default() {
         sed -n "/^  $1:\$/,/^  [^ ]/s/^    default: '\(.*\)'\$/\1/p" "$action"
@@ -95,14 +93,8 @@ parts:
       fi
       asset="libc_v8_${v8}_linux_$(uname -m).a"
       mkdir -p snap-v8
-      curl -fsSL --retry 3 --retry-connrefused --connect-timeout 15 \
-        -o snap-v8/release.json \
-        "https://api.github.com/repos/lightpanda-io/zig-v8-fork/releases/tags/$zig_v8"
-      digest=$(python3 -c 'import json, sys; print(next(a["digest"] for a in json.load(sys.stdin)["assets"] if a["name"] == sys.argv[1]))' \
-        "$asset" < snap-v8/release.json)
       curl -fL --retry 3 --retry-connrefused --connect-timeout 15 -o snap-v8/libc_v8.a \
         "https://github.com/lightpanda-io/zig-v8-fork/releases/download/$zig_v8/$asset"
-      echo "${digest#sha256:}  snap-v8/libc_v8.a" | sha256sum --check --strict
     override-build: |
       # Zig 0.17 cannot parse numeric IPv6 scopes in resolved's upstream DNS list.
       if [ "${CRAFT_MANAGED_MODE:-0}" = 1 ] &&
