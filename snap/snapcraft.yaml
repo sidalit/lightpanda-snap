@@ -5,12 +5,23 @@ title: Lightpanda
 icon: snap/gui/lightpanda.png
 summary: Headless browser for web automation and AI agents
 description: |
-  Lightpanda is a headless browser with JavaScript execution, web scraping
-  and browser automation through the Chrome DevTools Protocol. Connect
-  existing Playwright and Puppeteer clients to its local server.
+  Lightpanda is a headless browser with JavaScript execution, web scraping and
+  browser automation through the Chrome DevTools Protocol. Existing Playwright
+  and Puppeteer clients can connect to its local server.
 
-  Fetch a page with lightpanda fetch https://example.com, or start the
-  automation server with lightpanda serve --host 127.0.0.1 --port 9222.
+  **Getting started**
+
+  Fetch a page, or start the automation server on `ws://127.0.0.1:9222`:
+
+     lightpanda fetch --dump markdown https://example.com
+     lightpanda serve
+
+  To use it from an AI agent, set /snap/bin/lightpanda as the MCP server
+  command in your client, with mcp as its argument.
+
+  **Access**
+
+  Lightpanda can use scripts and save downloads in your home directory.
 license: AGPL-3.0-only
 grade: stable
 confinement: strict
